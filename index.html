@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARUSSYIFA MEDIKA - Medical Record Workspace</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Orbitron:wght@500;700;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* Tema Warna */
+        .theme-dark {
+            --bg-main: #020617; 
+            --bg-card: #0f172a; 
+            --bg-header: rgba(15, 23, 42, 0.95);
+            --border-color: #334155; 
+            --text-main: #f8fafc; 
+            --text-muted: #94a3b8;
+            --bg-input: #020617;
+            --accent-amber: #f59e0b;
+            --holo-glow: rgba(245, 158, 11, 0.4);
+            --medical-cyan: #06b6d4;
+        }
+        
+        .theme-light {
+            --bg-main: #f1f5f9; 
+            --bg-card: #ffffff; 
+            --bg-header: rgba(255, 255, 255, 0.95);
+            --border-color: #cbd5e1; 
+            --text-main: #0f172a; 
+            --text-muted: #334155;
+            --bg-input: #f8fafc;
+            --accent-amber: #d97706;
+            --holo-glow: rgba(217, 119, 6, 0.4);
+            --medical-cyan: #0891b2;
+        }
+
+        /* Tooltip Holografik Informatif */
+        .holo-tooltip {
+            position: fixed;
+            background: rgba(15, 23, 42, 0.98);
+            border: 2px solid var(--medical-cyan);
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.4), inset 0 0 10px rgba(6, 182, 212, 0.2);
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-family: 'JetBrains Mono', monospace;
+            z-index: 9999;
+            display: none;
+            pointer-events: none;
+            max-width: 320px;
+            backdrop-filter: blur(12px);
+            line-height: 1.5;
+            text-align: justify;
+        }
+
+        .drag-handle { cursor: move; user-select: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hidden-ui { display: none !important; }
+
+        /* Animasi Khas Siber */
+        @keyframes technology-scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+        @keyframes drift-slow-motion { 0%, 100% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-10px) rotate(0.3deg); } }
+        .screensaver-grid { background-image: linear-gradient(rgba(6, 182, 212, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(6, 182, 212, 0.05) 1px, transparent 1px); background-size: 50px 50px; }
+        .sc-scanline-animation { animation: technology-scanline 7s linear infinite; }
+        .sc-drift-animation { animation: drift-slow-motion 5.5s ease-in-out infinite; }
+        
+        ::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+    </style>
+</head>
+<body id="appBody" class="theme-dark bg-[var(--bg-main)] text-[var(--text-main)] p-2 md:p-4 lg:p-6 min-h-screen flex flex-col justify-between overflow-x-hidden relative pb-24">
+
+    <div id="holoTooltipBox" class="holo-tooltip shadow-2xl hidden md:block"></div>
+
+    <div id="startupLoader" class="fixed inset-0 z-[9999] bg-[#020714] flex flex-col items-center justify-center overflow-hidden font-tech transition-all duration-700">
+        <div class="absolute inset-0 screensaver-grid opacity-50 pointer-events-none"></div>
+        <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30 sc-scanline-animation pointer-events-none"></div>
+        <div class="z-10 text-center sc-drift-animation flex flex-col items-center px-6">
+            
+            <div class="mb-6 drop-shadow-[0_0_25px_rgba(6,182,212,0.8)] relative">
+                <svg width="150" height="150" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <style>
+                        @keyframes blinkL { 0%, 85%, 100% { transform: scaleY(1); } 90% { transform: scaleY(0.05); } }
+                        @keyframes blinkR { 0%, 35%, 100% { transform: scaleY(1); } 40% { transform: scaleY(0.05); } }
+                        @keyframes earL { 0%, 80%, 100% { transform: rotate(0deg); } 90% { transform: rotate(-18deg); } }
+                        @keyframes earR { 0%, 30%, 100% { transform: rotate(0deg); } 40% { transform: rotate(18deg); } }
+                        @keyframes tongueOut { 0%, 20%, 80%, 100% { transform: scaleY(0); } 40%, 60% { transform: scaleY(1.3); } }
+                        
+                        .eye-left { transform-origin: 35px 50px; animation: blinkL 3.5s infinite; }
+                        .eye-right { transform-origin: 65px 50px; animation: blinkR 3.5s infinite; }
+                        .ear-left { transform-origin: 25px 35px; animation: earL 4s infinite ease-in-out; }
+                        .ear-right { transform-origin: 75px 35px; animation: earR 4.5s infinite ease-in-out; }
+                        .cat-tongue { transform-origin: 50px 66px; animation: tongueOut 5s infinite ease-in-out; }
+                    </style>
+                    <g class="ear-left">
+                        <polygon points="25,45 10,10 45,30" fill="#f8fafc" stroke="#06b6d4" stroke-width="2"/>
+                        <polygon points="25,38 16,18 38,30" fill="#f472b6"/>
+                    </g>
+                    <g class="ear-right">
+                        <polygon points="75,45 90,10 55,30" fill="#f8fafc" stroke="#06b6d4" stroke-width="2"/>
+                        <polygon points="75,38 84,18 62,30" fill="#f472b6"/>
+                    </g>
+                    <circle cx="50" cy="55" r="38" fill="#f8fafc" stroke="#06b6d4" stroke-width="2.5"/>
+                    <path d="M 14 42 Q 50 25 86 42" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="50" cy="33" r="12" fill="#cbd5e1" stroke="#06b6d4" stroke-width="2"/>
+                    <circle cx="50" cy="33" r="4" fill="#020617"/>
+                    <circle cx="44" cy="27" r="2" fill="#ffffff"/> 
+                    <g class="eye-left">
+                        <ellipse cx="35" cy="50" rx="5" ry="7" fill="#020617"/>
+                        <circle cx="33" cy="48" r="2" fill="#ffffff"/>
+                        <path d="M 28 45 Q 35 40 42 45" fill="none" stroke="#020617" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+                    <g class="eye-right">
+                        <ellipse cx="65" cy="50" rx="5" ry="7" fill="#020617"/>
+                        <circle cx="63" cy="48" r="2" fill="#ffffff"/>
+                        <path d="M 58 45 Q 65 40 72 45" fill="none" stroke="#020617" stroke-width="1.5" stroke-linecap="round"/>
+                    </g>
+                    <ellipse cx="25" cy="62" rx="7" ry="4" fill="#f472b6" opacity="0.7"/>
+                    <ellipse cx="75" cy="62" rx="7" ry="4" fill="#f472b6" opacity="0.7"/>
+                    <polygon points="47,60 53,60 50,64" fill="#f472b6"/>
+                    <path d="M 38 65 Q 44 72 50 66 Q 56 72 62 65" fill="none" stroke="#020617" stroke-width="2" stroke-linecap="round"/>
+                    <path class="cat-tongue" d="M 45 67 Q 50 85 55 67 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="1"/>
+                    <rect x="18" y="59" width="6" height="2" fill="#ffffff" opacity="0.9"/>
+                    <rect x="20" y="57" width="2" height="6" fill="#ffffff" opacity="0.9"/>
+                </svg>
+            </div>
+
+            <div class="text-lg md:text-2xl font-black text-cyan-400 mt-2 animate-pulse tracking-widest border-2 border-cyan-500/40 px-6 md:px-8 py-2.5 md:py-3 rounded-full bg-slate-950/80 shadow-[0_0_20px_rgba(6,182,212,0.3)] uppercase">
+                BOOTING DARUSSYIFA v2.0...
+            </div>
+        </div>
+    </div>
+
+    <div id="monsoonTechScreensaver" class="hidden fixed inset-0 z-[9999] bg-[#020714] flex flex-col items-center justify-center overflow-hidden font-tech transition-all duration-700 opacity-0 select-none">
+        <div class="absolute inset-0 screensaver-grid opacity-50 pointer-events-none"></div>
+        <div class="absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-30 sc-scanline-animation pointer-events-none"></div>
+        
+        <div class="z-10 text-center sc-drift-animation flex flex-col items-center px-4 md:px-6">
+            <i class="fa-solid fa-heart-pulse text-6xl md:text-8xl text-cyan-400 mb-4 animate-pulse filter drop-shadow-[0_0_20px_rgba(6,182,212,0.8)]"></i>
+            <div class="mb-5 flex items-center gap-2 border-2 border-cyan-500/40 px-4 md:px-6 py-2 rounded-full bg-slate-950/80 text-cyan-400 font-mono text-xs md:text-sm tracking-[0.25em] uppercase shadow-lg">
+                <i class="fa-solid fa-shield-halved animate-pulse"></i> Medical System Protection Active
+            </div>
+            <div id="scClockDisplay" class="text-5xl sm:text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-cyan-200 to-cyan-500 tracking-wider filter drop-shadow-[0_0_30px_rgba(6,182,212,0.6)]">00:00:00</div>
+            <div class="mt-4 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4 text-slate-200 font-medium tracking-widest text-sm md:text-xl border-t-2 border-b-2 border-cyan-500/40 py-2 md:py-3 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm w-full md:w-auto">
+                <span id="scDateDisplay" class="text-center">Memuat...</span>
+                <div class="hidden md:block w-[2px] h-4 md:h-6 bg-cyan-500/40"></div>
+                <span id="scTimezoneDisplay" class="text-xs md:text-sm font-mono font-black text-cyan-400 bg-slate-950 px-2 py-1 rounded border border-cyan-500/30">TZ</span>
+            </div>
+            <div class="mt-12 text-slate-500 font-mono text-[10px] md:text-xs tracking-[0.3em] uppercase animate-pulse text-center">
+                <i class="fa-solid fa-computer-mouse"></i> Gerakkan Kursor / Sentuh Untuk Kembali
+            </div>
+        </div>
+    </div>
+
+    <div id="mainDashboardInterface" class="w-full flex flex-col justify-between flex-1 gap-4 md:gap-5">
+        
+        <header class="w-full bg-[var(--bg-header)] backdrop-blur-md p-3 md:p-4 rounded-2xl border-2 border-[var(--border-color)] flex flex-col lg:flex-row justify-between items-center gap-3 md:gap-4 shadow-md z-40">
+            <div class="flex items-center gap-3 w-full lg:w-5/12 min-w-0">
+                <div class="p-2.5 md:p-3.5 bg-slate-950 rounded-xl border-2 border-cyan-800 shrink-0 shadow-inner custom-holo-trigger" data-holo="Grup Kendali Utama Workspace Medis: Menyediakan pintasan akses sistem manajemen pasien dan diagnosis analitik.">
+                    <i class="fa-solid fa-laptop-medical text-cyan-400 text-2xl md:text-4xl animate-pulse"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <h1 class="font-tech text-base sm:text-xl lg:text-3xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[var(--text-main)] via-cyan-400 to-blue-600 leading-tight uppercase flex items-center gap-2 flex-wrap">
+                        <span>DARUSSYIFA <span class="text-[var(--text-main)]">MEDIKA</span></span>
+                        <span class="text-[9px] md:text-xs lg:text-sm font-bold bg-amber-500/20 text-amber-400 px-1.5 py-0.5 md:px-2 md:py-0.5 rounded-md border border-amber-500/50 flex-shrink-0 tracking-normal shadow-sm">Ver. 2.0</span>
+                    </h1>
+                    <p class="text-[9px] md:text-xs font-mono text-[var(--text-muted)] mt-0.5 md:mt-1 uppercase tracking-wider flex items-center gap-1.5 font-bold">
+                        <span class="inline-block w-2 h-2 md:w-2.5 md:h-2.5 rounded-full bg-cyan-500 animate-ping"></span> 
+                        <span class="truncate">Medical Record Space Enabled</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex w-full lg:w-auto bg-slate-950/90 border-2 border-[var(--border-color)] py-2 px-4 md:px-6 rounded-xl shadow-sm font-tech text-center justify-center items-center flex-col shrink-0 custom-holo-trigger" data-holo="Waktu Sinkronisasi Lokal: Digunakan untuk memberikan penanda waktu yang valid pada riwayat diagnosis pasien secara real-time.">
+                <div id="lbl-real-day" class="text-[9px] md:text-[10px] lg:text-xs font-black text-slate-400 tracking-wider uppercase">Memuat...</div>
+                <div class="text-base md:text-lg lg:text-xl font-black text-cyan-400 mt-1 flex items-center justify-center gap-1.5 font-mono drop-shadow-md">
+                    <i class="fa-solid fa-clock text-xs md:text-sm text-cyan-500"></i>
+                    <span id="lbl-real-clock">00:00:00</span> <span id="lbl-timezone" class="text-[9px] md:text-[10px] lg:text-xs text-slate-500 font-bold">TZ</span>
+                </div>
+            </div>
+
+            <div class="flex w-full lg:w-auto lg:w-4/12 justify-center lg:justify-end">
+                <div class="flex items-center gap-2 w-full justify-stretch">
+                    <button type="button" onclick="toggleThemeMode()" class="bg-slate-950 border-2 border-[var(--border-color)] text-[10px] md:text-sm font-mono font-black px-3 md:px-4 py-2 md:py-2.5 rounded-xl text-amber-400 hover:border-amber-400 flex items-center justify-center gap-1.5 shadow-md flex-1 custom-holo-trigger" data-holo="Beralih Mode Antarmuka: Mengubah palet warna tema ruang kerja.">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i> <span id="themeText" class="inline">DARK MODE</span>
+                    </button>
+                    <button type="button" onclick="openCreatorModal()" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] md:text-sm font-mono font-black px-3 md:px-4 py-2 md:py-2.5 rounded-xl border-2 border-[var(--border-color)] transition-all flex items-center justify-center gap-1.5 flex-1 shadow-md custom-holo-trigger" data-holo="Identitas Pengembang: Menampilkan profil Mohamad Hartadi, tautan blog, dan kontak WhatsApp.">
+                        <i class="fa-solid fa-user-gear text-cyan-400"></i> <span>CREATOR</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="w-full flex flex-col lg:flex-row gap-4 md:gap-6 items-start relative mt-1 md:mt-2 flex-1">
+            
+            <aside class="w-full lg:w-72 shrink-0 lg:sticky lg:top-6 z-30">
+                <div class="bg-[var(--bg-card)] p-3 md:p-4 rounded-2xl border-2 border-[var(--border-color)] space-y-3 md:space-y-4 shadow-xl">
+                    <div>
+                        <h2 class="text-[10px] md:text-xs font-black text-cyan-500 font-mono uppercase tracking-wider mb-2 md:mb-3 px-1"><i class="fa-solid fa-server mr-1"></i> Navigasi Sistem</h2>
+                        <nav class="flex flex-row overflow-x-auto lg:flex-col gap-2 lg:gap-0 lg:space-y-2 text-xs font-mono font-bold pb-2 lg:pb-0 hide-scrollbar" id="categoryNav">
+                            <button onclick="switchTab('dashboard', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl bg-cyan-600 text-white flex items-center justify-between transition-colors shadow-md custom-holo-trigger" data-holo="Menampilkan statistik metrik jumlah pasien, status peladen, serta Help System dan Data Programmer.">
+                                <span><i class="fa-solid fa-chart-line mr-2 w-4 text-center"></i> Dasbor Utama</span>
+                            </button>
+                            <button onclick="switchTab('pasien', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger" data-holo="Manajemen Pasien: Tambah, Edit, Hapus, dan pantau sinkronisasi otomatis dari input obat dan keluhan.">
+                                <span><i class="fa-solid fa-users mr-2 w-4 text-center text-amber-500"></i> Kelola Pasien</span>
+                            </button>
+                            <button onclick="switchTab('diagnosis', this)" class="nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger" data-holo="Modul Eksekusi: Masukkan resep obat dan diagnosis algoritmis, lalu cetak laporan ke format PDF/Word.">
+                                <span><i class="fa-solid fa-file-medical mr-2 w-4 text-center text-emerald-500"></i> Diagnosis & Cetak</span>
+                            </button>
+                        </nav>
+                    </div>
+                    
+                    <div class="hidden lg:block bg-[var(--bg-input)] p-4 rounded-xl border-2 border-[var(--border-color)] text-xs font-mono text-[var(--text-main)] space-y-3 leading-relaxed shadow-md">
+                        <span class="font-black text-cyan-500 block text-sm border-b border-slate-700 pb-1.5 uppercase"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Key Reminders:</span>
+                        <div class="space-y-3 text-justify font-sans font-medium">
+                            <p class="border-l-2 border-cyan-500 pl-2">Gunakan fitur <span class="text-cyan-400 font-bold">MedBot (Chatbot)</span> di kanan bawah untuk melacak rekam medis dengan cepat.</p>
+                            <p class="border-l-2 border-cyan-500 pl-2">Data disimpan otonom dalam mesin klien lokal (Local Storage) untuk privasi maksimal.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="flex-1 w-full bg-[var(--bg-card)] rounded-2xl border-2 border-[var(--border-color)] shadow-xl p-3 md:p-5 lg:p-6 overflow-hidden min-h-[450px] lg:min-h-[500px] flex flex-col relative">
+                
+                <div id="tab-dashboard" class="tab-content flex-1 animate-fade-in overflow-y-auto pr-1 md:pr-2 hide-scrollbar">
+                    <div class="flex items-center gap-2 mb-4 md:mb-6 border-b border-slate-700 pb-2 md:pb-3">
+                        <i class="fa-solid fa-satellite-dish text-cyan-400 text-xl md:text-2xl animate-pulse"></i>
+                        <h2 class="text-base sm:text-lg md:text-2xl font-tech font-black text-[var(--text-main)] uppercase tracking-widest truncate">METRIK SISTEM</h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+                        <div class="border-2 border-cyan-500/40 p-4 md:p-6 rounded-xl bg-gradient-to-br from-slate-900 to-slate-950 text-center relative overflow-hidden shadow-inner custom-holo-trigger" data-holo="Akumulasi total pasien yang terdaftar di basis data lokal mesin ini.">
+                            <i class="fa-solid fa-user-injured text-5xl md:text-6xl mb-2 opacity-20 absolute -right-3 -bottom-3 md:-right-4 md:-bottom-4 text-cyan-400"></i>
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Total Pasien</h3>
+                            <p id="stat-total" class="text-4xl md:text-5xl font-tech font-black text-cyan-400 mt-2 filter drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">0</p>
+                        </div>
+                        <div class="border-2 border-emerald-500/40 p-4 md:p-6 rounded-xl bg-slate-950 text-center shadow-inner flex flex-col justify-center">
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Status Jaringan</h3>
+                            <p class="text-sm md:text-xl font-tech font-black text-emerald-400 mt-3 md:mt-5 animate-pulse"><i class="fa-solid fa-shield-check"></i> ONLINE / SECURE</p>
+                        </div>
+                        <div class="border-2 border-amber-500/40 p-4 md:p-6 rounded-xl bg-slate-950 text-center shadow-inner flex flex-col justify-center">
+                            <h3 class="text-xs md:text-sm font-mono font-bold text-slate-400 uppercase tracking-widest">Algoritma</h3>
+                            <p class="text-sm md:text-xl font-tech font-black text-amber-400 mt-3 md:mt-5"><i class="fa-solid fa-brain"></i> MEDIKA v2.0</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 md:mt-8 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                        <div class="bg-slate-900/80 p-4 md:p-5 rounded-xl border border-cyan-500/50 shadow-[0_0_15px_rgba(6,182,212,0.1)] custom-holo-trigger" data-holo="Rangkuman arsitektur fitur sistem rekam medis Darussyifa Medika.">
+                            <h3 class="text-base md:text-lg font-tech font-black text-cyan-400 mb-2 md:mb-3 border-b border-slate-700 pb-2"><i class="fa-solid fa-circle-info mr-2"></i> HELP SYSTEM: FITUR UTAMA</h3>
+                            <ul class="space-y-2.5 md:space-y-3 text-[11px] md:text-sm font-mono text-slate-300 mt-3 md:mt-4">
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5"></i> <span><b>Manajemen Pasien:</b> Input Keluhan & Obat otomatis disinkronkan ke rekam medis dan tabel kunjungan terakhir.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5"></i> <span><b>Cetak & Kirim WA:</b> Cetak riwayat ke PDF/Word dan kirim langsung ke WhatsApp pasien.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5"></i> <span><b>MedBot (AI Search):</b> Asisten pintar chatbot pencari riwayat berobat pasien.</span></li>
+                                <li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-400 mt-0.5"></i> <span><b>Local Storage:</b> Privasi terjamin tanpa server eksternal.</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-slate-900/80 p-4 md:p-5 rounded-xl border border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.1)] relative overflow-hidden custom-holo-trigger" data-holo="Identitas dan kontak kreator / pengembang aplikasi medis ini.">
+                            <div class="absolute -right-2 -bottom-4 md:-right-4 md:-bottom-4 opacity-10"><i class="fa-solid fa-user-astronaut text-7xl md:text-8xl text-amber-500"></i></div>
+                            <h3 class="text-base md:text-lg font-tech font-black text-amber-400 mb-2 md:mb-3 border-b border-slate-700 pb-2 relative z-10"><i class="fa-solid fa-code mr-2"></i> DATA PROGRAMMER</h3>
+                            <div class="space-y-3 md:space-y-4 text-[11px] md:text-sm font-mono text-slate-300 relative z-10 mt-3 md:mt-4">
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-solid fa-user-gear text-cyan-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Arsitek Sistem</span><span class="font-black text-white text-sm md:text-base">Mohamad Hartadi (Adi)</span></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-brands fa-facebook text-blue-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Profil Facebook</span><a href="https://www.facebook.com/m.hartadi" target="_blank" class="font-bold text-blue-400 hover:underline">facebook.com/m.hartadi</a></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-solid fa-globe text-amber-500 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div class="min-w-0"><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Portal Portofolio Web</span><a href="https://newbieonline7.blogspot.com/" target="_blank" class="font-bold text-amber-400 hover:underline block truncate">newbieonline7.blogspot.com</a></div>
+                                </div>
+                                <div class="flex items-center gap-2 md:gap-3">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400 text-xl md:text-2xl w-6 md:w-8 text-center shrink-0"></i>
+                                    <div><span class="block text-[9px] md:text-[10px] text-slate-500 uppercase tracking-wider mb-0.5">Kontak WhatsApp</span><a href="https://wa.me/6282231036047?text=Halo%20Adi,%20saya%20tertarik%20dengan%20DARUSSYIFA%20MEDIKA" target="_blank" class="font-bold text-emerald-400 hover:underline">082231036047</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-pasien" class="tab-content hidden-ui flex-1 flex flex-col h-full">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-cyan-500/50 pb-2 md:pb-3 mb-3 md:mb-4 gap-3">
+                        <h2 class="text-base md:text-xl font-tech font-black uppercase text-cyan-400"><i class="fa-solid fa-users-viewfinder mr-2"></i> Manajemen Pasien</h2>
+                        <div class="relative w-full sm:w-48 md:w-64">
+                            <i class="fa-solid fa-search absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-pasien" onkeyup="searchPatient()" placeholder="Filter Nama/ID..." class="w-full bg-slate-950 border border-slate-600 rounded-lg pl-9 pr-3 py-1.5 text-xs md:text-sm font-mono text-white focus:border-cyan-400 focus:outline-none custom-holo-trigger" data-holo="Filter pencarian real-time pada tabel data pasien di bawah.">
+                        </div>
+                    </div>
+                    
+                    <div class="bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-700 mb-4 grid grid-cols-1 md:grid-cols-6 gap-2 md:gap-3 font-mono text-[11px] md:text-xs shadow-inner">
+                        <input type="hidden" id="edit-id-tracker">
+                        
+                        <div class="flex flex-col md:col-span-1">
+                            <label class="text-slate-400 font-bold mb-1">ID Reg. (Auto/Man)</label>
+                            <input type="text" id="p-id" placeholder="DM-XXXX" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none" title="Kosongkan untuk otomatis dibuat">
+                        </div>
+                        <div class="flex flex-col md:col-span-2">
+                            <label class="text-slate-400 font-bold mb-1">Nama Pasien</label>
+                            <input type="text" id="p-nama" placeholder="Contoh: Budi S." class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-1">
+                            <label class="text-slate-400 font-bold mb-1">Usia (Thn)</label>
+                            <input type="number" id="p-usia" placeholder="Angka" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-2">
+                            <label class="text-slate-400 font-bold mb-1">Gender</label>
+                            <select id="p-gender" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                                <option value="L">Laki-laki</option><option value="P">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="flex flex-col md:col-span-2">
+                            <label class="text-slate-400 font-bold mb-1">No. WhatsApp</label>
+                            <input type="text" id="p-wa" placeholder="08xxxxxx" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-4">
+                            <label class="text-slate-400 font-bold mb-1">Hari & Tanggal Berobat</label>
+                            <input type="datetime-local" id="p-tanggal" class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-3">
+                            <label class="text-slate-400 font-bold mb-1">Keluhan Awal / Rekam Medis</label>
+                            <input type="text" id="p-keluhan" placeholder="Demam..." class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+                        <div class="flex flex-col md:col-span-3">
+                            <label class="text-slate-400 font-bold mb-1">Riwayat Obat Diberikan</label>
+                            <input type="text" id="p-obat" placeholder="Obat..." class="w-full p-2 bg-slate-950 border border-slate-600 rounded-lg text-white focus:border-cyan-400 outline-none">
+                        </div>
+
+                        <button onclick="savePatient()" class="w-full md:col-span-6 bg-cyan-600 hover:bg-cyan-500 text-white font-tech font-black tracking-wider md:tracking-widest py-2.5 rounded-lg transition-all shadow-md mt-1 md:mt-2 custom-holo-trigger" data-holo="Menyimpan entitas biodata dan menyinkronkan data tanggal, obat, serta No. WA ke basis data.">SIMPAN DATA MEDIS</button>
+                    </div>
+
+                    <div class="overflow-x-auto w-full flex-1 bg-slate-950 border border-slate-700 rounded-xl">
+                        <table class="w-full text-left border-collapse text-[11px] md:text-sm font-mono min-w-[700px]">
+                            <thead class="bg-slate-900 border-b-2 border-cyan-500 text-slate-300">
+                                <tr>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">ID Reg</th>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">Nama Pasien / No. WA</th>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">Usia/Gen</th>
+                                    <th class="p-2 md:p-3 min-w-[200px] md:min-w-[250px]">Rekam Medis & Obat</th>
+                                    <th class="p-2 md:p-3 whitespace-nowrap">Kunjungan Terakhir</th>
+                                    <th class="p-2 md:p-3 text-center whitespace-nowrap">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patient-list" class="text-slate-100 align-top"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="tab-diagnosis" class="tab-content hidden-ui flex flex-col h-full">
+                    <div class="flex items-center gap-2 border-b border-emerald-500/50 pb-2 md:pb-3 mb-3 md:mb-4">
+                        <h2 class="text-base md:text-xl font-tech font-black uppercase text-emerald-400"><i class="fa-solid fa-file-prescription mr-2"></i> Diagnosis & Resep</h2>
+                    </div>
+                    
+                    <div class="bg-slate-900 p-3 md:p-4 rounded-xl border border-slate-700 font-mono text-[11px] md:text-sm space-y-3 md:space-y-4 shadow-inner flex-1 overflow-y-auto">
+                        <div class="flex flex-col relative">
+                            <label class="text-emerald-400 font-bold mb-1 uppercase tracking-wide">1. Cari / Pilih Pasien Target:</label>
+                            <div class="relative w-full">
+                                <input type="text" id="diag-patient-input" list="diag-patient-list" oninput="syncDiagnosisData()" placeholder="Ketik Nama atau ID..." class="w-full p-2.5 pr-10 bg-slate-950 border-2 border-slate-600 rounded-lg text-white focus:border-emerald-500 outline-none custom-holo-trigger" data-holo="Ketik dan pilih pasien dari daftar untuk diberikan diagnosis, resep, dan pembaruan tanggal kunjungan.">
+                                <i class="fa-solid fa-search absolute right-3 top-3.5 text-slate-400"></i>
+                            </div>
+                            <datalist id="diag-patient-list"></datalist>
+                        </div>
+                        
+                        <div class="flex flex-col w-full">
+                            <label class="text-emerald-400 font-bold mb-1 uppercase tracking-wide">2. Algoritma Hasil Diagnosis:</label>
+                            <textarea id="diag-text" rows="3" placeholder="Ketik hasil pemeriksaan medis di sini..." class="w-full p-2.5 md:p-3 bg-slate-950 border-2 border-slate-600 rounded-lg text-white focus:border-emerald-500 outline-none custom-holo-trigger" data-holo="Disinkronkan otomatis dari form Keluhan Awal pasien saat pasien dipilih."></textarea>
+                        </div>
+
+                        <div class="flex flex-col w-full">
+                            <label class="text-emerald-400 font-bold mb-1 uppercase tracking-wide">3. Resep Obat / Terapi:</label>
+                            <textarea id="med-text" rows="2" placeholder="Antibiotik 2x1, Istirahat cukup..." class="w-full p-2.5 md:p-3 bg-slate-950 border-2 border-slate-600 rounded-lg text-white focus:border-emerald-500 outline-none custom-holo-trigger" data-holo="Disinkronkan otomatis dari form Riwayat Obat pasien saat pasien dipilih."></textarea>
+                        </div>
+
+                        <div class="flex flex-col w-full">
+                            <label class="text-emerald-400 font-bold mb-1 uppercase tracking-wide">4. No. WhatsApp Pasien:</label>
+                            <input type="text" id="wa-number" placeholder="08xxxxxx" class="w-full p-2.5 md:p-3 bg-slate-950 border-2 border-slate-600 rounded-lg text-white focus:border-emerald-500 outline-none custom-holo-trigger" data-holo="Nomor WhatsApp pasien yang tersinkronisasi dari data pasien.">
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-2 md:gap-3 mt-3 md:mt-4 shrink-0">
+                        <button onclick="processAndExport('pdf')" class="w-full flex-1 bg-slate-900 border border-red-500 text-red-400 hover:bg-red-950 hover:text-white font-tech font-black tracking-wider md:tracking-widest py-2.5 md:py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 md:gap-2 text-[10px] md:text-sm custom-holo-trigger" data-holo="Menyimpan riwayat pasien dan mencetak dokumen final ke ekstensi .PDF.">
+                            <i class="fa-solid fa-file-pdf text-base md:text-lg"></i> SIMPAN & CETAK PDF
+                        </button>
+                        <button onclick="processAndExport('word')" class="w-full flex-1 bg-slate-900 border border-blue-500 text-blue-400 hover:bg-blue-950 hover:text-white font-tech font-black tracking-wider md:tracking-widest py-2.5 md:py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 md:gap-2 text-[10px] md:text-sm custom-holo-trigger" data-holo="Menyimpan riwayat pasien dan mencetak dokumen final ke Microsoft Word (.DOC).">
+                            <i class="fa-solid fa-file-word text-base md:text-lg"></i> SIMPAN & CETAK WORD
+                        </button>
+                        <button onclick="processAndExport('wa')" class="w-full flex-1 bg-slate-900 border border-emerald-500 text-emerald-400 hover:bg-emerald-950 hover:text-white font-tech font-black tracking-wider md:tracking-widest py-2.5 md:py-3 rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 md:gap-2 text-[10px] md:text-sm custom-holo-trigger" data-holo="Menyimpan riwayat pasien lalu mengirimkan resep dan diagnosis ke aplikasi WhatsApp.">
+                            <i class="fa-brands fa-whatsapp text-base md:text-lg"></i> SIMPAN & KIRIM WA
+                        </button>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </div>
+
+    <div class="fixed bottom-4 right-4 md:bottom-5 md:right-5 z-[900] flex flex-row items-center gap-2 pointer-events-none font-mono">
+        
+        <div id="chatWindow" class="absolute bottom-14 md:bottom-16 right-0 w-[calc(100vw-2rem)] max-w-[380px] sm:w-[400px] h-[65vh] md:h-[70vh] max-h-[550px] bg-slate-900 border-2 border-cyan-500 rounded-2xl flex-col hidden overflow-hidden shadow-[0_0_30px_rgba(6,182,212,0.3)] pointer-events-auto">
+            
+            <div class="bg-gradient-to-r from-slate-950 to-slate-900 p-2.5 md:p-3 border-b-2 border-cyan-500 shadow-md shrink-0 flex flex-col gap-1 relative">
+                <div class="flex justify-between items-start">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-robot text-cyan-400 text-lg md:text-2xl animate-pulse"></i>
+                        <div>
+                            <h4 class="font-tech text-[9px] md:text-xs font-black text-cyan-400 tracking-wide">MEDBOT TERMINAL</h4>
+                            <span class="text-[7px] md:text-[9px] font-mono text-emerald-400 block font-black">● COGNITIVE SEARCH ENGINE</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleChatWindow()" class="text-slate-400 hover:text-red-400 px-1 md:px-2 py-0.5 cursor-pointer font-black text-lg md:text-xl leading-none">&minus;</button>
+                </div>
+                
+                <div class="flex justify-between items-center mt-1 border-t border-slate-800/80 pt-1.5">
+                    <span class="text-[7px] md:text-[8px] font-mono text-slate-500 tracking-widest uppercase">SYS. TIME:</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="bot-real-day" class="text-[8px] md:text-[9px] font-black text-amber-400 tracking-wider uppercase drop-shadow-sm">Memuat...</span>
+                        <span id="bot-real-clock" class="text-[9px] md:text-[10px] font-mono font-bold text-white bg-slate-800 px-1.5 py-0.5 rounded border border-cyan-500/50 shadow-[0_0_10px_rgba(6,182,212,0.2)]">00:00:00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="chatMessages" class="flex-1 p-2.5 md:p-3 overflow-y-auto space-y-2 md:space-y-3 font-mono text-xs sm:text-sm text-white bg-slate-950">
+                <div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-slate-700 max-w-[90%] md:max-w-[85%] leading-relaxed text-justify">
+                    <span class="text-cyan-400 text-[10px] md:text-xs block font-black mb-1"><i class="fa-solid fa-terminal"></i> ASSISTANT ONLINE:</span>
+                    Halo! Saya **MedBot**. Ketik perintah seperti <span class="text-amber-400">"cari budi"</span> untuk mencari basis data pasien DARUSSYIFA MEDIKA. Saya akan menarik riwayat rekam medis, obat, dan tanggal berobat.
+                </div>
+            </div>
+
+            <div class="bg-slate-900 px-2.5 md:px-3 py-2 flex gap-2 border-t border-slate-800 overflow-x-auto shrink-0 hide-scrollbar shadow-inner">
+                <button type="button" onclick="showProgrammerInfoBot()" class="bg-slate-950 border border-amber-500/50 text-amber-400 text-[9px] md:text-[10px] px-2.5 md:px-3 py-1.5 rounded-full font-bold hover:bg-amber-500/20 whitespace-nowrap transition-all shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-user-astronaut"></i> Profil Programmer
+                </button>
+            </div>
+
+            <form class="p-2 bg-slate-900 border-t border-slate-800 flex gap-2 shrink-0" onsubmit="handleChatSubmit(event)">
+                <input type="text" id="chatInput" autocomplete="off" placeholder="Ketik 'cari [nama/id]'..." class="flex-1 w-0 bg-slate-950 border-2 border-slate-700 rounded-xl px-2.5 md:px-3 py-2 text-xs md:text-sm text-white focus:outline-none focus:border-cyan-400 font-bold">
+                <button type="submit" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 md:px-4 py-2 rounded-xl font-black cursor-pointer flex items-center justify-center shrink-0"><i class="fa-solid fa-paper-plane text-xs md:text-sm"></i></button>
+            </form>
+        </div>
+
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button onclick="triggerScreensaverManual()" class="h-10 w-10 md:h-12 md:w-12 rounded-full bg-slate-950 border-2 border-cyan-500 text-cyan-400 flex items-center justify-center shadow-2xl cursor-pointer hover:scale-110 transition-transform custom-holo-trigger" data-holo="Aktifkan Screensaver Mode Pelindung Privasi.">
+                <i class="fa-solid fa-desktop text-sm md:text-lg"></i>
+            </button>
+            <button onclick="toggleChatWindow()" class="h-12 w-12 md:h-14 md:w-14 rounded-full bg-gradient-to-r from-cyan-600 to-cyan-400 border-2 border-white flex items-center justify-center text-slate-950 shadow-2xl cursor-pointer hover:scale-105 transition-transform relative custom-holo-trigger" data-holo="Buka Asisten Digital MedBot: Mencari pasien, melihat rekam medis sinkronisasi, dan akses ke riwayat diagnosis.">
+                <i class="fa-solid fa-comments text-xl md:text-2xl"></i>
+                <span class="absolute top-0 right-0 h-3 w-3 md:h-3.5 md:w-3.5 bg-emerald-400 rounded-full border-2 border-white animate-ping"></span>
+            </button>
+        </div>
+    </div>
+
+    <div id="creatorModal" class="fixed inset-0 z-[1100] hidden bg-black/70 flex items-center justify-center p-4 select-none">
+        <div id="draggablePanel" class="bg-slate-900 border-2 border-cyan-500 rounded-2xl w-full max-w-md p-4 md:p-5 absolute shadow-[0_0_40px_rgba(6,182,212,0.5)]">
+            <div id="dragHandle" class="drag-handle text-center pb-2 mb-3 md:mb-4 border-b border-slate-800 flex flex-col items-center justify-center relative">
+                <div class="absolute -top-2 px-3 py-1 rounded-full bg-slate-950 text-[8px] md:text-[10px] font-mono font-bold text-cyan-400 tracking-widest border border-cyan-500 shadow-md hidden sm:block">
+                    <i class="fa-solid fa-arrows-up-down-left-right mr-1"></i> HOLD AND DRAG WINDOW
+                </div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-slate-950 rounded-full border-2 border-cyan-500 flex items-center justify-center text-cyan-400 text-lg md:text-xl mt-2 md:mt-6 mb-2">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <h3 class="text-sm md:text-lg font-black font-tech text-cyan-400 tracking-wider">MOHAMAD HARTADI (ADI)</h3>
+                <p class="text-[9px] md:text-xs font-mono font-bold text-slate-300">Software Engineer & UI/UX Architect</p>
+                <button onclick="closeCreatorModal()" class="absolute top-0 right-0 text-slate-400 hover:text-white text-2xl font-black p-1 cursor-pointer">&times;</button>
+            </div>
+            
+            <div class="bg-slate-950 p-3 md:p-4 rounded-xl border border-slate-800 space-y-2 md:space-y-3 font-mono text-[10px] md:text-sm font-bold">
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2 border-b border-slate-800/70">
+                    <i class="fa-brands fa-facebook text-blue-400 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">Profil Facebook Resmi</span>
+                        <a href="https://www.facebook.com/m.hartadi" target="_blank" class="text-cyan-400 font-bold hover:underline block truncate">facebook.com/m.hartadi</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2 border-b border-slate-800/70">
+                    <i class="fa-solid fa-globe text-amber-500 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">Blog & Portofolio Profesional</span>
+                        <a href="https://newbieonline7.blogspot.com/" target="_blank" class="text-amber-400 font-bold hover:underline block truncate">newbieonline7.blogspot.com</a>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 md:gap-3 py-1.5 md:py-2">
+                    <i class="fa-brands fa-whatsapp text-emerald-400 text-lg md:text-xl w-5 md:w-6 text-center shrink-0"></i>
+                    <div class="min-w-0">
+                        <span class="block text-[7px] md:text-[8px] text-slate-500 tracking-wide uppercase">Kontak Enkripsi WhatsApp</span>
+                        <a href="https://wa.me/6282231036047?text=Halo%20Adi,%20saya%20tertarik%20dengan%20DARUSSYIFA%20MEDIKA" target="_blank" class="text-emerald-400 font-bold hover:underline block truncate">082231036047</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let patients = JSON.parse(localStorage.getItem('DARUSSYIFA_MED_DB')) || [];
+        let activeVisualTheme = "dark";
+        let systemIdleTimeSeconds = 0;
+        let isScreensaverActive = false;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            runTimeSynchronization();
+            setupScreensaverWatchdog();
+            setupHolographicTooltips();
+            loadPatients();
+            
+            setTimeout(() => {
+                const loader = document.getElementById('startupLoader');
+                loader.classList.add('opacity-0');
+                setTimeout(() => loader.classList.add('hidden'), 700);
+            }, 3000); 
+        });
+
+        // --- Navigasi Tab & Tema ---
+        function switchTab(tabId, btnContext) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden-ui'));
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden-ui');
+            
+            if(btnContext) {
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    b.className = "nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl text-[var(--text-main)] hover:bg-cyan-500/10 flex items-center justify-between transition-colors border border-transparent custom-holo-trigger";
+                });
+                btnContext.className = "nav-btn whitespace-nowrap flex-shrink-0 lg:w-full text-left px-4 py-2.5 md:py-3 rounded-xl bg-cyan-600 text-white flex items-center justify-between transition-colors shadow-md custom-holo-trigger";
+            }
+            if(tabId === 'diagnosis') populateDiagnosisSelect();
+        }
+
+        function toggleThemeMode() {
+            const body = document.getElementById("appBody");
+            if (activeVisualTheme === "dark") {
+                body.classList.remove("theme-dark"); body.classList.add("theme-light");
+                document.getElementById("themeIcon").className = "fa-solid fa-sun text-amber-600";
+                document.getElementById("themeText").innerText = "LIGHT MODE";
+                activeVisualTheme = "light";
+            } else {
+                body.classList.remove("theme-light"); body.classList.add("theme-dark");
+                document.getElementById("themeIcon").className = "fa-solid fa-moon";
+                document.getElementById("themeText").innerText = "DARK MODE";
+                activeVisualTheme = "dark";
+            }
+        }
+
+        // --- Holographic Tooltips ---
+        function setupHolographicTooltips() {
+            const tipBox = document.getElementById("holoTooltipBox");
+            document.querySelectorAll(".custom-holo-trigger").forEach(el => {
+                el.addEventListener("mouseenter", () => {
+                    tipBox.innerHTML = `<i class="fa-solid fa-satellite-dish text-cyan-400 animate-pulse mr-1"></i> ${el.getAttribute("data-holo")}`;
+                    tipBox.style.display = "block";
+                });
+                el.addEventListener("mousemove", (e) => {
+                    let posX = e.clientX + 15; let posY = e.clientY + 15;
+                    if (posX + tipBox.offsetWidth > window.innerWidth) posX = e.clientX - tipBox.offsetWidth - 15;
+                    if (posY + tipBox.offsetHeight > window.innerHeight) posY = e.clientY - tipBox.offsetHeight - 15;
+                    tipBox.style.left = posX + "px"; tipBox.style.top = posY + "px";
+                });
+                el.addEventListener("mouseleave", () => { tipBox.style.display = "none"; });
+            });
+        }
+
+        // --- Waktu Sinkronisasi Lanjut ---
+        function runTimeSynchronization() {
+            const dayArr = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const monthArr = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            let tzName = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().toUpperCase() || "WIB";
+            
+            document.getElementById('lbl-timezone').innerText = tzName;
+            document.getElementById('scTimezoneDisplay').innerText = tzName;
+
+            setInterval(() => {
+                const current = new Date();
+                const dayStr = `${dayArr[current.getDay()]}, ${current.getDate()} ${monthArr[current.getMonth()]} ${current.getFullYear()}`;
+                const timeStr = current.toTimeString().split(' ')[0];
+                
+                document.getElementById('lbl-real-day').innerText = dayStr;
+                document.getElementById('lbl-real-clock').innerText = timeStr;
+                
+                // Pembaruan UI Waktu Bot
+                const botDay = document.getElementById('bot-real-day');
+                const botClock = document.getElementById('bot-real-clock');
+                if (botDay) botDay.innerText = dayStr;
+                if (botClock) botClock.innerText = timeStr + " " + tzName;
+
+                if (isScreensaverActive) {
+                    document.getElementById('scClockDisplay').innerText = timeStr;
+                    document.getElementById('scDateDisplay').innerText = dayStr;
+                }
+            }, 1000);
+        }
+
+        // --- Sistem Manajemen Pasien ---
+        function getFormattedDate(dateStr) {
+            if(!dateStr) return "<span class='text-slate-500 italic text-[9px] md:text-[10px]'>Belum pernah</span>";
+            const d = new Date(dateStr);
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const dayName = days[d.getDay()];
+            return `${dayName}, ${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()} <br><span class='text-[9px] md:text-[10px] text-slate-400'>Pukul: ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')} WIB</span>`;
+        }
+
+        function savePatient() {
+            const trackerId = document.getElementById('edit-id-tracker').value;
+            let idInput = document.getElementById('p-id').value.trim();
+            const nama = document.getElementById('p-nama').value;
+            const usia = document.getElementById('p-usia').value;
+            const gender = document.getElementById('p-gender').value;
+            const keluhan = document.getElementById('p-keluhan').value;
+            const tglBerobat = document.getElementById('p-tanggal').value;
+            const riwayatObat = document.getElementById('p-obat').value;
+            const waPasien = document.getElementById('p-wa').value;
+
+            if(!nama || !usia) { alert("Data Nama dan Usia wajib diisi."); return; }
+
+            const finalDate = tglBerobat ? new Date(tglBerobat).toISOString() : new Date().toISOString();
+
+            if(trackerId) {
+                const index = patients.findIndex(p => p.id === trackerId);
+                if (!idInput) idInput = trackerId; 
+                
+                patients[index] = { ...patients[index], id: idInput, nama, usia, gender, keluhan, lastVisit: finalDate, wa: waPasien };
+                
+                let lastRiwayat = patients[index].riwayat.length > 0 ? patients[index].riwayat[patients[index].riwayat.length-1].text : "";
+                if(keluhan && keluhan !== lastRiwayat) patients[index].riwayat.push({ tgl: finalDate, text: keluhan });
+
+                let lastObat = patients[index].obat.length > 0 ? patients[index].obat[patients[index].obat.length-1].text : "";
+                if(riwayatObat && riwayatObat !== lastObat) patients[index].obat.push({ tgl: finalDate, text: riwayatObat });
+            } else {
+                if(!idInput) idInput = 'DM-' + Math.floor(Math.random() * 9000 + 1000);
+                
+                if(patients.findIndex(p => p.id === idInput) !== -1) {
+                    alert("ID Reg. tersebut sudah digunakan oleh pasien lain. Silakan ubah atau kosongkan.");
+                    return;
+                }
+
+                let newPatient = { 
+                    id: idInput, nama, usia, gender, keluhan, wa: waPasien,
+                    riwayat: [], obat: [], lastVisit: finalDate 
+                };
+                if(keluhan) newPatient.riwayat.push({ tgl: finalDate, text: keluhan });
+                if(riwayatObat) newPatient.obat.push({ tgl: finalDate, text: riwayatObat });
+                patients.push(newPatient);
+            }
+
+            localStorage.setItem('DARUSSYIFA_MED_DB', JSON.stringify(patients));
+            clearForm(); loadPatients();
+        }
+
+        function loadPatients(data = patients) {
+            const tbody = document.getElementById('patient-list');
+            tbody.innerHTML = '';
+            document.getElementById('stat-total').innerText = patients.length;
+
+            data.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-700/50 hover:bg-slate-900 transition-all cursor-pointer";
+                tr.setAttribute("onclick", `if(event.target.closest('button')) return; triggerOpenPatientLink('${p.id}')`);
+                tr.title = "Klik baris ini untuk menuju formulir Diagnosis & Cetak";
+
+                let rekamMedisTerakhir = p.riwayat && p.riwayat.length > 0 ? p.riwayat[p.riwayat.length - 1].text : '<span class="italic text-slate-500 text-[9px] md:text-[10px]">Belum ada rekam medis</span>';
+                let obatTerakhir = p.obat && p.obat.length > 0 ? p.obat[p.obat.length - 1].text : '<span class="italic text-slate-500 text-[9px] md:text-[10px]">Belum ada resep obat</span>';
+
+                tr.innerHTML = `
+                    <td class="p-2 md:p-3 text-cyan-400 font-bold whitespace-nowrap">${p.id}</td>
+                    <td class="p-2 md:p-3 font-black whitespace-nowrap">${p.nama}<br><span class="text-[9px] md:text-[10px] text-emerald-400"><i class="fa-brands fa-whatsapp"></i> ${p.wa || '-'}</span></td>
+                    <td class="p-2 md:p-3 whitespace-nowrap">${p.usia} Th / ${p.gender}</td>
+                    <td class="p-2 md:p-3 text-[10px] md:text-xs leading-relaxed min-w-[200px] md:min-w-[250px]">
+                        <span class="text-amber-400 block mb-1 md:mb-1.5"><i class="fa-solid fa-stethoscope"></i> ${rekamMedisTerakhir}</span>
+                        <span class="text-emerald-400 block"><i class="fa-solid fa-capsules"></i> ${obatTerakhir}</span>
+                    </td>
+                    <td class="p-2 md:p-3 text-cyan-200 text-[10px] md:text-xs whitespace-nowrap">${getFormattedDate(p.lastVisit)}</td>
+                    <td class="p-2 md:p-3 text-center whitespace-nowrap">
+                        <button onclick="editPatient('${p.id}')" class="text-amber-400 hover:text-white mr-2 md:mr-3" title="Edit Biodata Pasien"><i class="fa-solid fa-pen-to-square text-sm md:text-base"></i></button>
+                        <button onclick="deletePatient('${p.id}')" class="text-red-400 hover:text-white" title="Hapus Pasien"><i class="fa-solid fa-trash text-sm md:text-base"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function editPatient(id) {
+            const p = patients.find(x => x.id === id);
+            if(p) {
+                document.getElementById('edit-id-tracker').value = p.id;
+                document.getElementById('p-id').value = p.id;
+                document.getElementById('p-nama').value = p.nama;
+                document.getElementById('p-usia').value = p.usia;
+                document.getElementById('p-gender').value = p.gender;
+                document.getElementById('p-keluhan').value = p.keluhan;
+                document.getElementById('p-wa').value = p.wa || "";
+                document.getElementById('p-obat').value = p.obat.length > 0 ? p.obat[p.obat.length-1].text : "";
+                
+                if(p.lastVisit) {
+                    let d = new Date(p.lastVisit);
+                    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+                    document.getElementById('p-tanggal').value = d.toISOString().slice(0,16);
+                } else {
+                    document.getElementById('p-tanggal').value = "";
+                }
+                
+                // Auto scroll ke form saat di HP
+                document.getElementById('tab-pasien').scrollIntoView({behavior: "smooth", block: "start"});
+            }
+        }
+
+        function deletePatient(id) {
+            if(confirm('Hapus profil data pasien dari mesin lokal secara permanen?')) {
+                patients = patients.filter(x => x.id !== id);
+                localStorage.setItem('DARUSSYIFA_MED_DB', JSON.stringify(patients));
+                loadPatients();
+            }
+        }
+
+        function clearForm() {
+            document.getElementById('edit-id-tracker').value = ''; document.getElementById('p-id').value = '';
+            document.getElementById('p-nama').value = ''; document.getElementById('p-usia').value = ''; 
+            document.getElementById('p-keluhan').value = ''; document.getElementById('p-tanggal').value = ''; 
+            document.getElementById('p-obat').value = ''; document.getElementById('p-wa').value = '';
+        }
+
+        function searchPatient() {
+            const term = document.getElementById('search-pasien').value.toLowerCase();
+            const filtered = patients.filter(p => p.nama.toLowerCase().includes(term) || p.id.toLowerCase().includes(term));
+            loadPatients(filtered);
+        }
+
+        // --- Diagnosis & Cetak ---
+        function populateDiagnosisSelect() {
+            const datalist = document.getElementById('diag-patient-list');
+            datalist.innerHTML = '';
+            patients.forEach(p => { datalist.innerHTML += `<option value="${p.id} - ${p.nama}">`; });
+        }
+
+        function syncDiagnosisData() {
+            const inputVal = document.getElementById('diag-patient-input').value;
+            const pId = inputVal.split(" - ")[0]; 
+            
+            const diagText = document.getElementById('diag-text');
+            const medText = document.getElementById('med-text');
+            const waNumber = document.getElementById('wa-number');
+
+            if (!pId) {
+                diagText.value = ''; medText.value = ''; waNumber.value = ''; return;
+            }
+
+            const p = patients.find(x => x.id === pId);
+            if (p) {
+                diagText.value = p.riwayat && p.riwayat.length > 0 ? p.riwayat[p.riwayat.length - 1].text : '';
+                medText.value = p.obat && p.obat.length > 0 ? p.obat[p.obat.length - 1].text : '';
+                waNumber.value = p.wa || '';
+            } else {
+                diagText.value = ''; medText.value = ''; waNumber.value = '';
+            }
+        }
+
+        function processAndExport(type) {
+            const inputVal = document.getElementById('diag-patient-input').value;
+            const pId = inputVal.split(" - ")[0];
+            const diagnosis = document.getElementById('diag-text').value;
+            const meds = document.getElementById('med-text').value;
+            
+            if(!pId) return alert("Pilih target pasien dari kolom pencarian terlebih dahulu!");
+
+            const index = patients.findIndex(x => x.id === pId);
+            if(index === -1) return alert("Pasien tidak ditemukan di basis data.");
+
+            const now = new Date().toISOString();
+            patients[index].lastVisit = now;
+            
+            let lastRiwayat = patients[index].riwayat.length > 0 ? patients[index].riwayat[patients[index].riwayat.length-1].text : "";
+            if(diagnosis && diagnosis !== lastRiwayat) patients[index].riwayat.push({ tgl: now, text: diagnosis });
+            
+            let lastObat = patients[index].obat.length > 0 ? patients[index].obat[patients[index].obat.length-1].text : "";
+            if(meds && meds !== lastObat) patients[index].obat.push({ tgl: now, text: meds });
+            
+            localStorage.setItem('DARUSSYIFA_MED_DB', JSON.stringify(patients));
+            loadPatients(); 
+            
+            if(type === 'pdf') {
+                exportPDF(patients[index], diagnosis, meds);
+            } else if(type === 'word') {
+                exportWord(patients[index], diagnosis, meds);
+            } else if(type === 'wa') {
+                exportWA(patients[index], diagnosis, meds);
+            }
+        }
+
+        function exportPDF(p, diag, med) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18); doc.setTextColor(0, 150, 150);
+            doc.text("DARUSSYIFA MEDIKA : MEDICAL RECORD", 20, 20);
+            
+            doc.setFontSize(11); doc.setTextColor(0, 0, 0);
+            
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const d = new Date();
+            const fullDate = `${days[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+            
+            doc.text(`Hari, Tgl Kunjungan : ${fullDate}`, 20, 30);
+            doc.text(`ID Pasien           : ${p.id}`, 20, 40);
+            doc.text(`Nama                : ${p.nama}`, 20, 48);
+            doc.text(`Usia / Gender       : ${p.usia} Th / ${p.gender}`, 20, 56);
+            doc.text("---------------------------------------------------------", 20, 64);
+            
+            doc.setFont(undefined, 'bold'); doc.text("DIAGNOSIS ALGORITMIK:", 20, 74);
+            doc.setFont(undefined, 'normal');
+            const diagLines = doc.splitTextToSize(diag || (p.riwayat.length > 0 ? p.riwayat[p.riwayat.length-1].text : "Tidak ada rincian."), 170);
+            doc.text(diagLines, 20, 82);
+            
+            let currentY = 82 + (diagLines.length * 7);
+            doc.setFont(undefined, 'bold'); doc.text("RESEP OBAT / TERAPI:", 20, currentY + 10);
+            doc.setFont(undefined, 'normal');
+            const medLines = doc.splitTextToSize(med || (p.obat.length > 0 ? p.obat[p.obat.length-1].text : "Tidak ada resep obat."), 170);
+            doc.text(medLines, 20, currentY + 18);
+
+            let finalY = currentY + 18 + (medLines.length * 7) + 10;
+            doc.setFont(undefined, 'italic');
+            doc.text("Semoga Allah mengangkat penyakitnya dan memberikan kesembuhan yang sempurna.", 20, finalY);
+
+            doc.save(`MedRecord_${p.id}_${p.nama.replace(/\s+/g, '_')}.pdf`);
+            alert("Dokumen PDF berhasil dicetak.");
+        }
+
+        function exportWord(p, diag, med) {
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Export HTML to Word</title></head><body>";
+            const footer = "</body></html>";
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const d = new Date();
+            const fullDate = `${days[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+            
+            const html = `
+                <h1 style="text-align:center; color:#06b6d4; font-family:Arial;">DARUSSYIFA MEDIKA : MEDICAL RECORD</h1><hr>
+                <table style="width:100%; font-family:Arial; font-size:14px;">
+                    <tr><td width="30%"><b>Hari, Tgl Kunjungan</b></td><td>: ${fullDate}</td></tr>
+                    <tr><td><b>ID Pasien</b></td><td>: ${p.id}</td></tr>
+                    <tr><td><b>Nama</b></td><td>: ${p.nama}</td></tr>
+                    <tr><td><b>Usia / Gender</b></td><td>: ${p.usia} Th / ${p.gender}</td></tr>
+                </table><br>
+                <h3 style="color:#0f172a; font-family:Arial;">DIAGNOSIS ALGORITMIK:</h3>
+                <p style="font-family:Arial; font-size:14px;">${(diag || (p.riwayat.length > 0 ? p.riwayat[p.riwayat.length-1].text : "-")).replace(/\n/g, '<br>')}</p><br>
+                <h3 style="color:#0f172a; font-family:Arial;">RESEP OBAT / TERAPI:</h3>
+                <p style="font-family:Arial; font-size:14px;">${(med || (p.obat.length > 0 ? p.obat[p.obat.length-1].text : "-")).replace(/\n/g, '<br>')}</p>
+                <br>
+                <p style="font-family:Arial; font-size:14px; font-style:italic; text-align:center; color:#06b6d4; margin-top:20px;">
+                    "Semoga Allah mengangkat penyakitnya dan memberikan kesembuhan yang sempurna."
+                </p>
+            `;
+            const url = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(header + html + footer);
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url; downloadLink.download = `MedRecord_${p.nama}.doc`;
+            document.body.appendChild(downloadLink); downloadLink.click(); document.body.removeChild(downloadLink);
+            alert("Dokumen Word berhasil dicetak.");
+        }
+
+        function exportWA(p, diag, med) {
+            const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const d = new Date();
+            const fullDate = `${days[d.getDay()]}, ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
+            
+            let diagText = diag || (p.riwayat.length > 0 ? p.riwayat[p.riwayat.length-1].text : "-");
+            let medText = med || (p.obat.length > 0 ? p.obat[p.obat.length-1].text : "-");
+
+            let waText = `*DARUSSYIFA MEDIKA : MEDICAL RECORD*\n\n`;
+            waText += `*Hari, Tgl Kunjungan:* ${fullDate}\n`;
+            waText += `*ID Pasien:* ${p.id}\n`;
+            waText += `*Nama:* ${p.nama}\n`;
+            waText += `*Usia / Gender:* ${p.usia} Th / ${p.gender}\n\n`;
+            waText += `*DIAGNOSIS ALGORITMIK:*\n${diagText}\n\n`;
+            waText += `*RESEP OBAT / TERAPI:*\n${medText}\n\n`;
+            waText += `_Semoga Allah mengangkat penyakitnya dan memberikan kesembuhan yang sempurna._`;
+
+            let waInput = document.getElementById('wa-number').value.replace(/[^0-9]/g, '');
+            if (waInput.startsWith('0')) { waInput = '62' + waInput.substring(1); }
+            let waUrl = waInput ? `https://wa.me/${waInput}?text=${encodeURIComponent(waText)}` : `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            
+            window.open(waUrl, '_blank');
+        }
+
+        // --- Eksekusi Chatbot & UI Misc ---
+        function toggleChatWindow() { 
+            const cw = document.getElementById('chatWindow');
+            cw.classList.toggle('hidden'); cw.classList.toggle('flex'); 
+        }
+
+        function handleChatSubmit(e) { 
+            e.preventDefault(); 
+            const inp = document.getElementById("chatInput"); 
+            const query = inp.value.trim();
+            if(!query) return; 
+            
+            const container = document.getElementById("chatMessages");
+            container.innerHTML += `<div class="bg-cyan-600 text-white p-2 md:p-2.5 rounded-xl font-sans font-bold self-end max-w-[85%] ml-auto text-[11px] md:text-xs shadow-md border border-cyan-400"> ${query} </div>`;
+            
+            setTimeout(() => { processBotLogic(query, container); }, 400);
+            inp.value = "";
+        }
+
+        function triggerOpenPatientLink(id) {
+            const btnCtx = document.querySelectorAll(".nav-btn")[2]; 
+            switchTab('diagnosis', btnCtx);
+            const p = patients.find(x => x.id === id);
+            if(p) {
+                document.getElementById('diag-patient-input').value = `${p.id} - ${p.nama}`;
+                syncDiagnosisData();
+            } else {
+                alert("Data tidak dapat dimuat di formulir cetak.");
+            }
+        }
+        
+        function showProgrammerInfoBot() {
+            const container = document.getElementById("chatMessages");
+            
+            // Render perintah dari user
+            container.innerHTML += `<div class="bg-cyan-600 text-white p-2 md:p-2.5 rounded-xl font-sans font-bold self-end max-w-[85%] ml-auto text-[11px] md:text-xs shadow-md border border-cyan-400"><i class="fa-solid fa-user-astronaut"></i> Profil Programmer</div>`;
+            
+            // Data Identitas
+            let infoHTML = `
+                <span class="text-[10px] md:text-[11px] block font-black mb-2 md:mb-3 border-b pb-1.5 uppercase font-tech tracking-wider text-amber-400 border-amber-500/30">
+                    <i class="fa-solid fa-code"></i> IDENTITAS PROGRAMMER
+                </span>
+                <div class="space-y-2.5 md:space-y-3 font-sans text-[9px] md:text-[10px] sm:text-xs">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-user-gear text-cyan-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <div>
+                            <span class="font-bold text-white block">Mohamad Hartadi (Adi)</span>
+                            <span class="text-[8px] md:text-[9px] text-slate-400 uppercase tracking-widest block">Software Engineer</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-brands fa-facebook text-blue-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://www.facebook.com/m.hartadi" target="_blank" class="text-blue-400 font-bold hover:underline truncate">Facebook m.hartadi</a>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-globe text-amber-500 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://newbieonline7.blogspot.com/" target="_blank" class="text-amber-400 font-bold hover:underline truncate">newbieonline7.blogspot.com</a>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-brands fa-whatsapp text-emerald-400 text-sm md:text-base w-4 md:w-5 text-center shrink-0"></i>
+                        <a href="https://wa.me/6282231036047?text=Halo%20Adi,%20saya%20tertarik%20dengan%20DARUSSYIFA%20MEDIKA" target="_blank" class="text-emerald-400 font-bold hover:underline">082231036047</a>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                container.innerHTML += `<div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.15)] max-w-[95%] md:max-w-[90%] leading-relaxed text-slate-100 text-justify font-mono text-[11px] md:text-xs">${infoHTML}</div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 300);
+        }
+
+        function processBotLogic(query, container) {
+            let clean = query.toLowerCase();
+            let answer = "Maaf, algoritma pencarian tidak mendeteksi perintah. Gunakan kata kunci seperti **'cari [nama]'**.";
+
+            if(clean.startsWith("cari ") || clean.startsWith("pasien ")) {
+                let nameToSearch = clean.replace("cari", "").replace("pasien", "").trim();
+                let found = patients.filter(p => p.nama.toLowerCase().includes(nameToSearch) || p.id.toLowerCase().includes(nameToSearch));
+                
+                if(found.length > 0) {
+                    answer = `<span class="text-[10px] md:text-[11px] block font-black mb-1.5 border-b pb-1 uppercase font-tech tracking-wider text-cyan-400 border-cyan-500/30"><i class="fa-solid fa-database"></i> DITEMUKAN ${found.length} REKAMAN</span>`;
+                    found.forEach(p => {
+                        let lastDiag = p.riwayat.length > 0 ? p.riwayat[p.riwayat.length - 1].text : "Belum ada catatan rekam medis";
+                        let lastMed = p.obat.length > 0 ? p.obat[p.obat.length - 1].text : "Belum ada riwayat obat";
+                        
+                        answer += `<div class="bg-slate-950 p-2 md:p-2.5 rounded border border-cyan-500/20 mb-2 mt-2 font-sans">
+                            <p class="font-black text-amber-400 text-xs">${p.id} - ${p.nama}</p>
+                            <p class="text-[9px] md:text-[10px] text-slate-300 mt-1 border-l-2 border-slate-500 pl-1.5"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Tgl Berobat: <b>${p.lastVisit ? new Date(p.lastVisit).toLocaleDateString() : 'Belum Pernah'}</b></p>
+                            <p class="text-[9px] md:text-[10px] text-slate-300 mt-1 border-l-2 border-slate-500 pl-1.5 line-clamp-2">Riwayat Diag: ${lastDiag}</p>
+                            <p class="text-[9px] md:text-[10px] text-slate-300 mt-1 border-l-2 border-slate-500 pl-1.5 mb-2 line-clamp-2">Riwayat Obat: ${lastMed}</p>
+                            <button onclick="triggerOpenPatientLink('${p.id}')" class="w-full bg-cyan-900/50 hover:bg-cyan-600 text-cyan-400 hover:text-white border border-cyan-600 text-[9px] md:text-[10px] py-1.5 rounded-md transition-all font-bold tracking-wider uppercase cursor-pointer">
+                                <i class="fa-solid fa-link"></i> BUKA LINK PASIEN
+                            </button>
+                        </div>`;
+                    });
+                } else {
+                    answer = `<span class="text-red-400 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Pasien '${nameToSearch}' tidak ditemukan dalam memori lokal.</span>`;
+                }
+            }
+            
+            container.innerHTML += `<div class="bg-slate-900/90 p-2.5 md:p-3 rounded-xl border border-slate-700 max-w-[95%] md:max-w-[85%] leading-relaxed text-slate-100 text-justify font-mono text-[11px] md:text-xs shadow-md">${answer}</div>`;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // --- Screensaver & Drag Modal ---
+        function setupScreensaverWatchdog() {
+            const interrupt = () => {
+                systemIdleTimeSeconds = 0;
+                if(isScreensaverActive) {
+                    isScreensaverActive = false;
+                    const scNode = document.getElementById("monsoonTechScreensaver");
+                    scNode.classList.remove("opacity-100"); scNode.classList.add("opacity-0");
+                    setTimeout(() => scNode.classList.add("hidden"), 700);
+                }
+            };
+            window.onmousemove = interrupt; window.onkeypress = interrupt; window.ontouchstart = interrupt;
+            setInterval(() => {
+                systemIdleTimeSeconds++;
+                if(systemIdleTimeSeconds >= 300 && !isScreensaverActive) triggerScreensaverManual();
+            }, 1000);
+        }
+
+        function triggerScreensaverManual() {
+            isScreensaverActive = true;
+            const scNode = document.getElementById("monsoonTechScreensaver");
+            scNode.classList.remove("hidden");
+            setTimeout(() => { scNode.classList.remove("opacity-0"); scNode.classList.add("opacity-100"); }, 50);
+        }
+
+        const panel = document.getElementById("draggablePanel");
+        const handle = document.getElementById("dragHandle");
+        let isDragging = false, startX, startY, initX, initY;
+        if (handle && panel) {
+            handle.addEventListener("mousedown", (e) => {
+                // Jangan jalankan drag jika yang diklik tombol close di dalam handle
+                if(e.target.closest('button')) return; 
+                isDragging = true; startX = e.clientX || e.touches[0].clientX; startY = e.clientY || e.touches[0].clientY;
+                initX = panel.offsetLeft; initY = panel.offsetTop; 
+                if(!e.touches) e.preventDefault();
+            });
+            
+            const moveHandler = (e) => {
+                if (!isDragging) return;
+                let currentX = e.clientX || (e.touches && e.touches[0].clientX);
+                let currentY = e.clientY || (e.touches && e.touches[0].clientY);
+                panel.style.left = (initX + (currentX - startX)) + "px"; 
+                panel.style.top = (initY + (currentY - startY)) + "px";
+                panel.style.right = "auto"; panel.style.bottom = "auto";
+                panel.style.transform = "none"; // Hapus transisi tengah
+            };
+            
+            document.addEventListener("mousemove", moveHandler);
+            document.addEventListener("touchmove", moveHandler, {passive: false});
+            
+            const upHandler = () => { isDragging = false; };
+            document.addEventListener("mouseup", upHandler);
+            document.addEventListener("touchend", upHandler);
+        }
+
+        function openCreatorModal() { document.getElementById('creatorModal').classList.remove('hidden'); }
+        function closeCreatorModal() { document.getElementById('creatorModal').classList.add('hidden'); }
+    </script>
+</body>
+</html>
